@@ -1065,9 +1065,16 @@
 
     paginateStory();
     showPage(0);
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) showPage(0);
-    });
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+    function resetToCover() {
+      showPage(0);
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      window.scrollTo(0, 0);
+    }
+
+    resetToCover();
+    window.addEventListener("pageshow", resetToCover);
 
     async function preparePageAudio() {
       const placeholders = [...document.querySelectorAll(".page-audio")];
