@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#351d3b">
+  <title>The Bonds We Choose</title>
+  <style>
+    @font-face {
+      font-family: "Wonderia";
+      src: url("assets/Wonderia.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #f3eaf1;
+      background: #26172d;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --book-width-ratio: 0.7072265;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 5%, rgb(200 118 221 / 19%), transparent 34rem),
+        radial-gradient(ellipse at 50% 95%, rgb(104 54 127 / 21%), transparent 35rem),
+        linear-gradient(145deg, #291a32 0%, #48254e 48%, #24172c 100%);
+    }
+
+    button,
+    audio {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    audio:focus-visible {
+      outline: 3px solid #f0c98e;
+      outline-offset: 4px;
+    }
+
+    .reader {
+      width: min(100% - 0.5rem, 780px);
+      margin: 0 auto;
+      padding: 0.4rem 0 0.8rem;
+    }
+
+    .book {
+      position: relative;
+      width: min(100%, 760px, 52.5svh);
+      aspect-ratio: 2476 / 3501;
+      height: auto;
+      min-height: 0;
+      margin: 0.2rem auto 0.6rem;
+      border: 1px solid #91684d;
+      border-radius: 0.85rem 0.7rem 0.7rem 0.85rem;
+      background:
+        linear-gradient(90deg, #1e0305 0 1.25rem, #511b20 1.3rem, #32060a 1.58rem, #170204 1.8rem),
+        #32060a;
+      box-shadow:
+        0 1.9rem 3.4rem rgb(10 4 14 / 52%),
+        0 0.35rem 0 #1a1021,
+        inset 0 0 0 3px rgb(239 201 142 / 15%),
+        inset 0 0 1.5rem rgb(0 0 0 / 44%);
+      perspective: 1800px;
+      touch-action: pan-y;
+    }
+
+    .book::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0.45rem 0.12rem 0.2rem 1.08rem;
+      border: 1px solid #d5c2a0;
+      border-radius: 0 0.7rem 0.7rem 0;
+      background:
+        linear-gradient(180deg, #fff8e9, transparent 1rem, transparent 98%, #ddc9a9),
+        repeating-linear-gradient(90deg, #fff5e3 0 2px, #e6d5b9 3px 4px);
+      box-shadow: 0 0.45rem 0 #382039, 0 0.68rem 0 #24172d, inset 0 0 0.45rem rgb(82 52 33 / 18%);
+      content: "";
+    }
+
+    .book::after {
+      position: absolute;
+      z-index: 1;
+      inset: 0.25rem auto 0.25rem 0.18rem;
+      display: flex;
+      width: 0.95rem;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid rgb(239 201 142 / 55%);
+      border-left: 1px solid rgb(0 0 0 / 30%);
+      border-radius: 0.65rem 0 0 0.65rem;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 0.55rem, rgb(239 201 142 / 10%) 0.57rem, transparent 0.62rem),
+        linear-gradient(90deg, #1e0305, #511b20 42%, #32060a 78%, #170204);
+      box-shadow: inset 0.2rem 0 0.35rem rgb(0 0 0 / 35%), 0 0 0.35rem rgb(0 0 0 / 45%);
+      color: #e7c68e;
+      content: "✦ THE BONDS WE CHOOSE ✦";
+      font-family: system-ui, sans-serif;
+      font-size: 0.45rem;
+      letter-spacing: 0.09em;
+      line-height: 1;
+      text-align: center;
+      text-orientation: mixed;
+      writing-mode: vertical-rl;
+      pointer-events: none;
+    }
+
+    .book-sheet {
+      position: absolute;
+      z-index: 1;
+      inset: 0.32rem 0.5rem 0.55rem 1rem;
+      overflow: hidden;
+      border: 1px solid rgb(255 246 223 / 70%);
+      border-radius: 0.15rem 0.55rem 0.55rem 0.15rem;
+      background: #f5ead5;
+      box-shadow:
+        0.3rem 0.2rem 0.4rem rgb(45 27 38 / 30%),
+        inset 0 0 1.8rem rgb(90 56 33 / 9%);
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      transition: transform 760ms cubic-bezier(0.2, 0.72, 0.24, 1);
+    }
+
+    .book-sheet::after {
+      position: absolute;
+      z-index: 2;
+      inset: 0 auto 0 0;
+      width: 1.15rem;
+      background: linear-gradient(90deg, rgb(55 32 26 / 22%), transparent);
+      content: "";
+      pointer-events: none;
+    }
+
+    .book-sheet.is-flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .book-sheet[data-page="0"] {
+      inset: 0;
+      border: 0;
+      border-radius: inherit;
+    }
+
+    .cover {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0;
+      border: 0;
+      border-radius: inherit;
+      background: #24162e;
+      box-shadow:
+        inset 0 0 0 2px rgb(239 201 142 / 16%),
+        inset 0 0 2.5rem rgb(9 5 13 / 42%),
+        inset 0 0.25rem 0.5rem rgb(255 255 255 / 4%);
+      color: #fff0da;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .cover-pdf {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center top;
+      border: 0;
+      pointer-events: none;
+    }
+
+    .cover-corner {
+      position: absolute;
+      z-index: 1;
+      right: 1.25rem;
+      color: #e8c78f;
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      line-height: 1;
+      opacity: 0.9;
+      text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+      pointer-events: none;
+    }
+
+    .cover-corner.top-right {
+      top: 1.2rem;
+      transform: rotate(-25deg);
+    }
+
+    .cover-corner.bottom-right {
+      bottom: 1.2rem;
+      transform: rotate(155deg);
+    }
+
+    .page-kicker {
+      color: #9a7652;
+      font-family: system-ui, sans-serif;
+      font-size: 0.67rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .cover h1 {
+      max-width: 12ch;
+      margin: 0 auto;
+      color: #fff0da;
+      font-family: "Wonderia", Georgia, "Times New Roman", serif;
+      font-size: clamp(2.8rem, 10vw, 4.8rem);
+      font-weight: 400;
+      line-height: 1.04;
+      text-shadow: 0 2px 0 rgb(22 11 25 / 60%), 0 0 2rem rgb(227 164 255 / 30%);
+    }
+
+    .cover-flourish {
+      margin: 0 0 0.8rem;
+      color: #e8c78f;
+      font-size: 1.3rem;
+      letter-spacing: 0.35em;
+      text-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+    }
+
+    .story-page {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: clamp(1.3rem, 5vw, 2.8rem);
+      background:
+        radial-gradient(ellipse at 15% 15%, rgb(177 136 88 / 7%), transparent 40%),
+        linear-gradient(90deg, rgb(121 81 49 / 10%), transparent 1.7rem, transparent 92%, rgb(121 81 49 / 5%)),
+        #f5ead5;
+      color: #35283a;
+      scrollbar-color: #b79a72 transparent;
+    }
+
+    .page-kicker {
+      margin: 0 0 0.4rem;
+      color: #89644b;
+      font-size: 0.63rem;
+    }
+
+    .story-page h2 {
+      margin: 0;
+      color: #48294f;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.45rem, 5vw, 1.85rem);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .contents-list {
+      display: flex;
+      flex-direction: column;
+      margin-top: 1rem;
+    }
+
+    .contents-link {
+      display: flex;
+      min-height: 2.8rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.45rem 0.35rem;
+      border: 0;
+      border-bottom: 1px solid rgb(114 83 52 / 22%);
+      background: transparent;
+      color: #35283a;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .contents-link:focus-visible {
+      outline: 2px solid #89644b;
+      outline-offset: 2px;
+    }
+
+    .contents-page {
+      margin-left: auto;
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+    }
+
+    .contents-link::after {
+      margin-left: auto;
+      content: "→";
+    }
+
+    .page-header {
+      position: relative;
+      display: flex;
+      min-height: 2.8rem;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      padding-right: 3rem;
+    }
+
+    .prologue-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .title-rune {
+      color: #936b8b;
+      font-size: 0.95rem;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    .story-text {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      justify-content: flex-start;
+      padding-bottom: 0.5rem;
+      color: #35283a;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .story-text p {
+      flex: 0 0 auto;
+      margin: 0 0 0.35rem;
+    }
+
+    .story-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story-text > [data-paragraph-continuation] {
+      margin-bottom: 0;
+    }
+
+    .story-text p.dialogue {
+      margin: 0 0 0.35rem;
+      padding: 0.15rem 0.45rem;
+    }
+
+    .dialogue {
+      color: #35283a;
+    }
+
+    .story-text p.dialogue.vesper {
+      margin-right: 1rem;
+      border-left: 2px solid #897a65;
+      text-align: left;
+    }
+
+    .story-text p.dialogue.seraphis {
+      margin-left: 1rem;
+      border-right: 2px solid #897a65;
+      font-style: italic;
+      text-align: right;
+    }
+
+    .page-audio {
+      position: absolute;
+      z-index: 4;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+    }
+
+    .audio-button {
+      display: inline-grid;
+      width: 2.65rem;
+      height: 2.65rem;
+      place-items: center;
+      border: 1px solid rgb(114 83 52 / 35%);
+      border-radius: 50%;
+      background: rgb(114 83 52 / 8%);
+      color: #67444f;
+      font-family: system-ui, sans-serif;
+      font-size: 1.15rem;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .audio-button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .page-footer {
+      display: flex;
+      flex: 0 0 auto;
+      justify-content: space-between;
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgb(114 83 52 / 22%);
+      color: #89644b;
+      font-family: system-ui, sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .book-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1rem;
+      font-family: system-ui, sans-serif;
+    }
+
+    .turn-button {
+      display: inline-flex;
+      min-width: 3rem;
+      min-height: 3rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      border: 1px solid rgb(239 192 255 / 42%);
+      border-radius: 999px;
+      background: rgb(25 17 31 / 58%);
+      color: #fff0da;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .turn-button:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .contents-button {
+      min-width: 0;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .page-status {
+      min-width: 7.5rem;
+      color: #e5cfe3;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .swipe-hint {
+      margin: 0.75rem 0 0;
+      color: #d7bddb;
+      font-family: system-ui, sans-serif;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .book-controls {
+        gap: 0.5rem;
+      }
+
+      .contents-button {
+        padding: 0.4rem 0.45rem;
+        font-size: 0.68rem;
+      }
+
+      .page-status {
+        min-width: 5.5rem;
+      }
+
+      .reader {
+        padding-top: 0.75rem;
+      }
+
+      .book {
+        width: min(100%, 46.875svh);
+        aspect-ratio: 2476 / 3501;
+        height: auto;
+        min-height: 0;
+        margin-top: 0.9rem;
+      }
+
+      .book-sheet {
+        inset: 0.27rem 0.38rem 0.48rem 0.82rem;
+      }
+
+      .book::before {
+        inset: 0.4rem 0.1rem 0.18rem 0.9rem;
+      }
+
+      .book::after {
+        width: 0.72rem;
+        font-size: 0.39rem;
+      }
+
+      .story-page {
+        padding: 1rem;
+      }
+
+      .page-header {
+        margin-bottom: 0.75rem;
+      }
+
+      .audio-button {
+        width: 2.35rem;
+        height: 2.35rem;
+      }
+
+      .page-header {
+        padding-right: 2.75rem;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+      .reader {
+        width: min(100% - 2rem, 850px);
+      }
+
+      .book {
+        width: min(100%, 500px, 50vh);
+        aspect-ratio: 2476 / 3501;
+        height: auto;
+        min-height: 0;
+      }
+    }
+
+    @media (orientation: portrait) and (min-width: 600px) {
+      .reader {
+        width: min(100% - 0.5rem, 780px);
+        padding-top: 0.25rem;
+      }
+
+      .book {
+        width: min(100%, 55svh);
+        aspect-ratio: 2476 / 3501;
+        height: auto;
+        min-height: 0;
+        margin-top: 0.15rem;
+      }
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .reader {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0.5rem 0;
+    }
+
+    .book {
+      flex: 0 0 auto;
+      width: min(100%, calc(92dvh * var(--book-width-ratio)), calc((100dvh - 6.25rem) * var(--book-width-ratio)), 760px);
+      height: auto;
+      max-width: 100%;
+      margin: 0 auto 0.5rem;
+    }
+
+    .book-controls,
+    .swipe-hint {
+      flex: 0 0 auto;
+    }
+
+    .story-page,
+    .story-text {
+      overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="reader">
+    <section class="book" id="storybook" aria-label="The Bonds We Choose storybook">
+      <div class="book-sheet" data-page="0">
+        <button class="cover" type="button" aria-label="Open The Bonds We Choose">
+          <img class="cover-pdf" src="../Assets/Book Cover v2.png" alt="">
+        </button>
+      </div>
+
+      <article class="book-sheet" data-page="contents">
+        <div class="story-page">
+          <p class="page-kicker">Story guide</p>
+          <h2>Contents</h2>
+          <nav class="contents-list" id="table-of-contents" aria-label="Chapter contents">
+            <button class="contents-link" type="button" data-page-index="2">
+              <span class="contents-title">Prologue</span>
+              <span class="contents-page">1</span>
+            </button>
+          </nav>
+          <div class="page-footer"><span>The Bonds We Choose</span><span>Contents</span></div>
+        </div>
+      </article>
+
+      <article class="book-sheet" data-page="1">
+        <div class="story-page">
+          <header class="page-header">
+            <div class="prologue-title">
+              <span class="title-rune" aria-hidden="true">ᚱ ᛟ ᚨ</span>
+              <h2>Prologue</h2>
+              <span class="title-rune" aria-hidden="true">ᚦ ᛇ ᚱ</span>
+            </div>
+            <div class="page-audio" data-audio-src="audio/page-01.mp3">
+              <button class="audio-button" type="button" aria-label="Page 1 audio coming soon" disabled>♫</button>
+            </div>
+          </header>
+          <div class="story-text">
+            <p>The final rune fell into place beneath Vesper's hand.</p>
+            <p>She dragged the chalk across the cold stone floor, completing the last marking in an elaborate summoning circle that occupied nearly the entirety of the room. Layer upon layer of geometric patterns and ancient runes intertwined across its surface, each carefully drawn and connected to the next. Smaller symbols lined the outer ring, their meaning known only to those who had taken the time to study the old practices.</p>
+            <p>A faint violet glow pulsed between the markings.</p>
+            <p>Vesper sat back on her heels, inspecting her work. After several hours of careful drawing, measuring and muttering under her breath, the circle was finally complete. She wiped her forehead with the back of her hand and placed the chalk aside.</p>
+            <p class="dialogue vesper">"There, perfect."</p>
+            <p>She rose to her feet and stepped into the centre of the circle. Taking a steadying breath, she began the incantation.</p>
+            <p>The first rune ignited.</p>
+            <p>Then another.</p>
+            <p>And another.</p>
+            <p>Violet light crept across the stone floor, spreading through the intricate markings until the entire circle shimmered beneath her feet. The air grew heavy, thick with the familiar pressure of gathering magic. A low hum filled the room, growing louder with every passing syllable.</p>
+            <p>Everything was going exactly as it should.</p>
+            <p>Until it wasn't.</p>
+            <p>The violet light flickered.</p>
+            <p>Vesper faltered, her eyes narrowing as the runes began to burn brighter. The hum deepened into an uncomfortable vibration, rattling the loose papers scattered across her desk.</p>
+            <p>Then the light turned white.</p>
+            <p class="dialogue vesper">"Oh, you have got to be—"</p>
+            <p>The explosion swallowed the rest of her sentence.</p>
+          </div>
+          <div class="page-footer"><span>The Bonds We Choose</span><span>1</span></div>
+        </div>
+      </article>
+
+      <article class="book-sheet" data-page="2">
+        <div class="story-page">
+          <header class="page-header">
+            <div class="page-audio" data-audio-src="audio/page-02.mp3">
+              <button class="audio-button" type="button" aria-label="Page 2 audio coming soon" disabled>♫</button>
+            </div>
+          </header>
+          <div class="story-text">
+            <p>A violent burst of magic threw Vesper backwards. The force sent her crashing against the floor as chalk dust and smoke erupted through the room. Papers scattered in every direction, and the carefully arranged contents of her workspace were sent tumbling to the ground.</p>
+            <p>For a moment, there was nothing but silence.</p>
+            <p>Then came a groan.</p>
+            <p class="dialogue vesper">"Brilliant. Absolutely brilliant."</p>
+            <p>Vesper pushed herself upright, brushing dust from her clothes. Her ears were still ringing, and her head throbbed from the impact. Whatever had just happened, it certainly hadn't been part of the plan.</p>
+            <p>She glanced towards the summoning circle.</p>
+            <p>Or what remained of it.</p>
+            <p>The markings were barely recognisable beneath the layer of dust and debris. A few scattered runes still glowed faintly, their light flickering like dying embers.</p>
+            <p>Then something caught her attention.</p>
+            <p>A strange glow shimmered across her hands.</p>
+            <p>Vesper frowned and turned her palms upwards. Fine runes had appeared across her skin, glowing with the same violet light as the summoning circle. They seemed to form a pattern, connected by a thin, luminous thread that stretched away from her and disappeared into the lingering smoke.</p>
+            <p>Her stomach sank.</p>
+            <p>Something moved beyond the haze.</p>
+            <p>A towering figure emerged, ducking beneath the remnants of the smoke before straightening to their full height. Small bells chimed softly as they moved, their sound almost absurdly cheerful amidst the destruction.</p>
+            <p>The stranger glanced at the ruined summoning circle before turning their attention towards Vesper.</p>
+            <p>They were tall. Exceptionally tall. Vesper, who barely reached their chest, found herself having to tilt her head back considerably to meet their gaze.</p>
+          </div>
+          <div class="page-footer"><span>The Bonds We Choose</span><span>2</span></div>
+        </div>
+      </article>
+
+      <article class="book-sheet" data-page="3">
+        <div class="story-page">
+          <header class="page-header">
+            <div class="page-audio" data-audio-src="audio/page-03.mp3">
+              <button class="audio-button" type="button" aria-label="Page 3 audio coming soon" disabled>♫</button>
+            </div>
+          </header>
+          <div class="story-text">
+            <p class="dialogue seraphis">"Well, I must say, I've had more graceful entrances. Though the explosion was a lovely touch."</p>
+            <p>Vesper stared at them.</p>
+            <p class="dialogue vesper">"Who are you?"</p>
+            <p class="dialogue seraphis">"Seraphis! And you must be my wonderful summoner."</p>
+            <p>They swept into an exaggerated bow, their bells chiming with the movement.</p>
+            <p class="dialogue seraphis">"Do you always welcome your guests with explosions, or am I special?"</p>
+            <p class="dialogue vesper">"You're not a guest. You're a mistake."</p>
+            <p class="dialogue seraphis">"Ouch."</p>
+            <p>Seraphis pressed a hand to their chest, looking thoroughly wounded.</p>
+            <p class="dialogue seraphis">"We've only just met, and already you're breaking my heart."</p>
+            <p class="dialogue vesper">"Good. Maybe it'll stop you talking."</p>
+            <p>Seraphis grinned.</p>
+            <p class="dialogue seraphis">"Oh, I think we're going to get along beautifully."</p>
+            <p>Vesper opened her mouth to respond, but Seraphis's attention had already wandered. Their gaze had settled on the glowing thread connecting them, curiosity replacing their earlier amusement.</p>
+            <p>They reached out and gave it a tentative tug.</p>
+            <p>Vesper's arm jerked forward.</p>
+            <p>Both of them froze.</p>
+            <p>Slowly, Seraphis looked down at the thread. Then, with the same curious expression, they took a step backwards.</p>
+            <p>The tether tightened.</p>
+            <p>They were pulled sharply back towards Vesper.</p>
+            <p>Seraphis blinked.</p>
+            <p>Then their grin widened.</p>
+          </div>
+          <div class="page-footer"><span>The Bonds We Choose</span><span>3</span></div>
+        </div>
+      </article>
+
+      <article class="book-sheet" data-page="4">
+        <div class="story-page">
+          <header class="page-header">
+            <div class="page-audio" data-audio-src="audio/page-04.mp3">
+              <button class="audio-button" type="button" aria-label="Page 4 audio coming soon" disabled>♫</button>
+            </div>
+          </header>
+          <div class="story-text">
+            <p class="dialogue seraphis">"Oh. We're stuck together."</p>
+            <p>Vesper looked down at the runes covering her hands. She turned them over, searching for some explanation, some indication of what had gone wrong. But the markings remained, glowing steadily beneath her skin.</p>
+            <p class="dialogue vesper">"No. Absolutely not."</p>
+            <p class="dialogue seraphis">"On the bright side, you've summoned someone charming."</p>
+            <p class="dialogue vesper">"I was summoning a familiar."</p>
+            <p>Seraphis gasped, pressing a hand to their chest in theatrical offence.</p>
+            <p class="dialogue seraphis">"A familiar? Sweetie, I'm so much more interesting than that."</p>
+            <p>Vesper pinched the bridge of her nose and let out a long, exhausted groan.</p>
+            <p>She had spent weeks preparing for this summoning. She had studied the incantation, carefully constructed the circle and accounted for every possible variable. She had done everything right.</p>
+            <p>And somehow, she had ended up with a stranger, a ruined summoning circle and a glowing magical tether connecting them.</p>
+            <p>A stranger who, judging by the expression on their face, was going to be an absolute nightmare.</p>
+            <p>Vesper closed her eyes.</p>
+            <p data-keep-together>This was going to be a very long evening.</p>
+          </div>
+          <div class="page-footer"><span>The Bonds We Choose</span><span>4</span></div>
+        </div>
+      </article>
+    </section>
+
+    <nav class="book-controls" aria-label="Storybook controls">
+      <button class="turn-button" id="previous-page" type="button" aria-label="Turn to the previous page" disabled>←</button>
+      <button class="turn-button contents-button" id="contents-button" type="button">Contents</button>
+      <span class="page-status" id="page-status" aria-live="polite">Cover</span>
+      <button class="turn-button" id="next-page" type="button" aria-label="Open the story">→</button>
+    </nav>
+    <p class="swipe-hint">Swipe left or right to turn the pages</p>
+  </main>
+
+  <script>
+    const book = document.querySelector("#storybook");
+    const originalSheets = [...book.querySelectorAll(".book-sheet")];
+    let sheets = originalSheets;
+    const originalStoryContent = new Map(
+      originalSheets.flatMap((sheet) => {
+        const text = sheet.querySelector(".story-text");
+        return text ? [[text, [...text.childNodes]]] : [];
+      })
+    );
+    const previousButton = document.querySelector("#previous-page");
+    const nextButton = document.querySelector("#next-page");
+    const contentsButton = document.querySelector("#contents-button");
+    const pageStatus = document.querySelector("#page-status");
+    let currentPage = 0;
+    let swipeStart = null;
+    let suppressClickUntil = 0;
+
+    function fitStoryText() {
+      document.querySelectorAll(".story-text").forEach((text) => {
+        text.style.fontSize = "";
+        text.style.lineHeight = "";
+
+        const computed = getComputedStyle(text);
+        let fontSize = parseFloat(computed.fontSize);
+        let lineHeight = parseFloat(computed.lineHeight);
+
+        for (let attempt = 0; attempt < 20 && text.scrollHeight > text.clientHeight; attempt += 1) {
+          fontSize = Math.max(10, fontSize - 1);
+          lineHeight = Math.max(13, lineHeight - 1);
+          text.style.fontSize = `${fontSize}px`;
+          text.style.lineHeight = `${lineHeight}px`;
+        }
+      });
+    }
+
+    function cloneParagraphPieces(paragraph, boundaries) {
+      const content = paragraph.textContent;
+      const textNodes = [];
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+      function pointAt(offset) {
+        let consumed = 0;
+        for (const node of textNodes) {
+          if (offset <= consumed + node.length) return [node, offset - consumed];
+          consumed += node.length;
+        }
+        const lastNode = textNodes[textNodes.length - 1];
+        return [lastNode, lastNode.length];
+      }
+
+      const pieces = [];
+      let start = 0;
+      for (const end of [...boundaries, content.length]) {
+        if (end <= start) continue;
+        const [startNode, startOffset] = pointAt(start);
+        const [endNode, endOffset] = pointAt(end);
+        const range = document.createRange();
+        range.setStart(startNode, startOffset);
+        range.setEnd(endNode, endOffset);
+        const piece = paragraph.cloneNode(false);
+        piece.append(range.cloneContents());
+        pieces.push(piece);
+        start = end;
+      }
+      pieces.slice(0, -1).forEach((piece) => {
+        piece.dataset.paragraphContinuation = "true";
+      });
+      return pieces.length > 1 ? pieces : [paragraph];
+    }
+
+    function splitParagraph(paragraph) {
+      const boundaries = [...paragraph.textContent.matchAll(/[.!?](?:["'”’)]?)(?=\s|$)\s*/g)]
+        .map((match) => match.index + match[0].length);
+      return boundaries.length ? cloneParagraphPieces(paragraph, boundaries) : [paragraph];
+    }
+
+    function splitParagraphByWords(paragraph, wordsPerPiece = 8) {
+      if (paragraph.dataset.keepTogether) return [paragraph];
+      const words = [...paragraph.textContent.matchAll(/\S+\s*/g)];
+      if (words.length <= wordsPerPiece) return [paragraph];
+
+      const boundaries = [];
+      for (let index = wordsPerPiece; index < words.length; index += wordsPerPiece) {
+        const previousWord = words[index - 1];
+        boundaries.push(previousWord.index + previousWord[0].length);
+      }
+      return cloneParagraphPieces(paragraph, boundaries);
+    }
+
+    function paragraphHeight(paragraph) {
+      const style = getComputedStyle(paragraph);
+      return paragraph.getBoundingClientRect().height
+        + parseFloat(style.marginTop)
+        + parseFloat(style.marginBottom);
+    }
+
+    function textCapacity(text) {
+      const style = getComputedStyle(text);
+      return Math.max(0, text.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+    }
+
+    function paginateParagraphs(paragraphs, pageCapacities, continuationCapacity) {
+      if (!paragraphs.length) return [[]];
+
+      const heights = paragraphs.map(paragraphHeight);
+      const prefixHeights = [0];
+      heights.forEach((height) => prefixHeights.push(prefixHeights.at(-1) + height));
+      const totalHeight = prefixHeights.at(-1);
+      let minimumPages = 0;
+      let availableHeight = 0;
+      while (minimumPages < paragraphs.length && availableHeight < totalHeight - 1) {
+        availableHeight += pageCapacities[minimumPages] ?? continuationCapacity;
+        minimumPages += 1;
+      }
+      minimumPages = Math.max(1, minimumPages);
+
+      for (let pageCount = minimumPages; pageCount <= paragraphs.length; pageCount += 1) {
+        const capacities = Array.from(
+          { length: pageCount },
+          (_, index) => pageCapacities[index] ?? continuationCapacity
+        );
+        if (capacities.reduce((total, capacity) => total + capacity, 0) < totalHeight - 1) continue;
+
+        const costs = Array.from({ length: pageCount + 1 }, () => Array(paragraphs.length + 1).fill(Infinity));
+        const previous = Array.from({ length: pageCount + 1 }, () => Array(paragraphs.length + 1).fill(-1));
+        costs[0][0] = 0;
+
+        for (let pages = 1; pages <= pageCount; pages += 1) {
+          for (let end = pages; end <= paragraphs.length; end += 1) {
+            for (let start = pages - 1; start < end; start += 1) {
+              if (!Number.isFinite(costs[pages - 1][start])) continue;
+              const groupHeight = prefixHeights[end] - prefixHeights[start];
+              const capacity = capacities[pages - 1];
+              if (groupHeight > capacity + 1 && end - start > 1) continue;
+
+              const underfill = pages < pageCount ? capacity - groupHeight : 0;
+              const cost = costs[pages - 1][start] + underfill ** 2;
+              if (cost < costs[pages][end]) {
+                costs[pages][end] = cost;
+                previous[pages][end] = start;
+              }
+            }
+          }
+        }
+
+        if (!Number.isFinite(costs[pageCount][paragraphs.length])) continue;
+
+        const groups = Array(pageCount);
+        let end = paragraphs.length;
+        for (let pages = pageCount; pages > 0; pages -= 1) {
+          const start = previous[pages][end];
+          groups[pages - 1] = paragraphs.slice(start, end);
+          end = start;
+        }
+        return groups;
+      }
+
+      return [paragraphs];
+    }
+
+    function paginateStory() {
+      const activeSheet = sheets[currentPage];
+      book.querySelectorAll(".book-sheet[data-generated]").forEach((sheet) => sheet.remove());
+      originalSheets.forEach((sheet) => {
+        sheet.hidden = false;
+        sheet.style.visibility = "";
+      });
+      originalStoryContent.forEach((nodes, text) => text.replaceChildren(...nodes));
+
+      const storySheets = originalSheets.filter((sheet) => sheet.querySelector(".story-text"));
+      const storyTexts = storySheets.map((sheet) => sheet.querySelector(".story-text"));
+      storyTexts.forEach((text) => {
+        text.style.fontSize = "";
+        text.style.lineHeight = "";
+      });
+      const paginationSafetyMargin = 12;
+      const pageCapacities = storyTexts.map((text) => Math.max(0, textCapacity(text) - paginationSafetyMargin));
+      const continuationTemplate = storySheets.at(-1).cloneNode(true);
+      const continuationText = continuationTemplate.querySelector(".story-text");
+      continuationText.replaceChildren();
+      continuationText.style.fontSize = "";
+      continuationText.style.lineHeight = "";
+      continuationTemplate.querySelectorAll(".page-header, .prologue-header, .page-audio").forEach((element) => element.remove());
+      continuationTemplate.style.visibility = "hidden";
+      book.append(continuationTemplate);
+      const continuationCapacity = Math.max(0, textCapacity(continuationText) - paginationSafetyMargin);
+      continuationTemplate.remove();
+
+      let paragraphs = storyTexts.flatMap((text) => [...text.children]
+        .flatMap(splitParagraph)
+        .flatMap(splitParagraphByWords));
+      storyTexts.forEach((text) => text.replaceChildren());
+      storyTexts[0].replaceChildren(...paragraphs);
+      paragraphs = [...storyTexts[0].children];
+      const groups = paginateParagraphs(paragraphs, pageCapacities, continuationCapacity);
+      storyTexts[0].replaceChildren();
+      storyTexts.forEach((text) => text.replaceChildren());
+
+      storySheets.forEach((sheet, index) => {
+        sheet.hidden = index >= groups.length;
+        sheet.style.visibility = sheet.hidden ? "hidden" : "";
+      });
+
+      groups.forEach((group, index) => {
+        if (index < storySheets.length) {
+          storySheets[index].querySelector(".story-text").replaceChildren(...group);
+          return;
+        }
+
+        const continuation = continuationTemplate.cloneNode(true);
+        continuation.dataset.generated = "true";
+        continuation.style.visibility = "";
+        continuation.querySelector(".story-text").replaceChildren(...group);
+        storySheets.at(-1).after(continuation);
+        storySheets.push(continuation);
+      });
+
+      sheets = [...book.querySelectorAll(".book-sheet:not([hidden])")];
+      let storyPageNumber = 0;
+      sheets.forEach((sheet, index) => {
+        sheet.dataset.page = String(index <= 1 ? index : index - 1);
+        sheet.style.zIndex = String(sheets.length - index);
+        if (sheet.querySelector(".story-text")) {
+          storyPageNumber += 1;
+          const pageNumber = sheet.querySelector(".page-footer span:last-child");
+          if (pageNumber) pageNumber.textContent = String(storyPageNumber);
+        }
+      });
+
+      const activeIndex = sheets.indexOf(activeSheet);
+      currentPage = activeIndex === -1 ? Math.min(currentPage, sheets.length - 1) : activeIndex;
+      fitStoryText();
+    }
+
+    function showPage(page) {
+      currentPage = Math.max(0, Math.min(page, sheets.length - 1));
+
+      sheets.forEach((sheet, index) => {
+        sheet.classList.toggle("is-flipped", index < currentPage);
+        sheet.style.zIndex = String(sheets.length - index);
+        sheet.style.visibility = index <= currentPage + 1 ? "visible" : "hidden";
+        sheet.setAttribute("aria-hidden", String(index !== currentPage));
+        sheet.inert = index !== currentPage;
+      });
+
+      previousButton.disabled = currentPage === 0;
+      nextButton.disabled = currentPage === sheets.length - 1;
+      nextButton.setAttribute("aria-label", currentPage === 0 ? "Open the contents" : "Turn to the next page");
+      pageStatus.textContent = currentPage === 0
+        ? "Cover"
+        : currentPage === 1
+          ? "Contents"
+          : `Page ${currentPage - 1} of ${sheets.length - 2}`;
+    }
+
+    previousButton.addEventListener("click", () => showPage(currentPage - 1));
+    nextButton.addEventListener("click", () => showPage(currentPage + 1));
+    contentsButton.addEventListener("click", () => showPage(1));
+    document.querySelectorAll("#table-of-contents [data-page-index]").forEach((entry) => {
+      entry.addEventListener("click", () => showPage(Number(entry.dataset.pageIndex)));
+    });
+    book.querySelector(".cover").addEventListener("click", () => showPage(1));
+
+    book.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("audio, button:not(.cover)")) return;
+      swipeStart = { x: event.clientX, y: event.clientY };
+    });
+
+    book.addEventListener("pointerup", (event) => {
+      if (!swipeStart) return;
+      const deltaX = event.clientX - swipeStart.x;
+      const deltaY = event.clientY - swipeStart.y;
+      swipeStart = null;
+
+      if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.3) return;
+      event.preventDefault();
+      suppressClickUntil = Date.now() + 400;
+      showPage(currentPage + (deltaX < 0 ? 1 : -1));
+    });
+
+    book.addEventListener("pointercancel", () => {
+      swipeStart = null;
+    });
+
+    book.addEventListener("click", (event) => {
+      if (Date.now() < suppressClickUntil) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("audio, input, textarea, select, .cover")) return;
+      if (event.key === "ArrowRight") showPage(currentPage + 1);
+      if (event.key === "ArrowLeft") showPage(currentPage - 1);
+    });
+
+    let resizeFrame = 0;
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        paginateStory();
+        showPage(currentPage);
+      });
+    });
+
+    paginateStory();
+    showPage(0);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) showPage(0);
+    });
+
+    async function preparePageAudio() {
+      const placeholders = [...document.querySelectorAll(".page-audio")];
+      const players = new Set();
+      await Promise.all(placeholders.map(async (placeholder) => {
+        const source = placeholder.dataset.audioSrc;
+        const button = placeholder.querySelector(".audio-button");
+        const page = placeholder.closest(".book-sheet").dataset.page;
+        try {
+          const response = await fetch(source, { method: "HEAD" });
+          if (response.ok) {
+            const player = new Audio(source);
+            player.preload = "none";
+            players.add(player);
+            button.disabled = false;
+            button.textContent = "▶";
+            button.setAttribute("aria-label", `Play audio for page ${page}`);
+            player.addEventListener("play", () => {
+              button.textContent = "Ⅱ";
+              button.setAttribute("aria-label", `Pause audio for page ${page}`);
+            });
+            player.addEventListener("pause", () => {
+              button.textContent = "▶";
+              button.setAttribute("aria-label", `Play audio for page ${page}`);
+            });
+            button.addEventListener("click", async () => {
+              if (!player.paused) {
+                player.pause();
+                return;
+              }
+              for (const otherPlayer of players) {
+                if (otherPlayer !== player) otherPlayer.pause();
+              }
+              try {
+                await player.play();
+              } catch (error) {
+                button.disabled = true;
+                button.textContent = "♫";
+                button.setAttribute("aria-label", `Could not play audio for page ${page}`);
+                console.error(error);
+              }
+            });
+          } else if (response.status !== 404) {
+            throw new Error(`Unexpected response (${response.status}) for ${source}`);
+          }
+        } catch (error) {
+          button.setAttribute("aria-label", `Could not check audio for page ${page}`);
+          console.error(error);
+        }
+      }));
+    }
+
+    preparePageAudio();
+  </script>
+</body>
+</html>
